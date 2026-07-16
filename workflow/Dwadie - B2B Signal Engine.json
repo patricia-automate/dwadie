@@ -1,0 +1,1003 @@
+{
+  "name": "Dwadie - B2B Signal Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "06af7219-4644-4341-9b56-0ddbed555e20",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        208
+      ],
+      "id": "cea6cac3-d32d-40ff-bfbe-b5535df33ca0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TgCyYxg3AyI2LCgz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1856,
+        160
+      ],
+      "id": "9d420ec9-7421-49dd-b857-9902e7984f6e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TgCyYxg3AyI2LCgz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.google.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{$json.company_name}} founder CEO LinkedIn"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2448,
+        -32
+      ],
+      "id": "11b94693-096e-4dc6-9b26-5224379b857b",
+      "name": "Dwadie Decision Maker Search"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Find the decision maker from these search results:\n\nCompany:\n{{$json.company+name}}\n\nSearch Results:\n{{$json.data}}\n\nReturn JSON only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are Dwadie, a B2B prospect research assistant.\n\nExtract the most relevant decision maker from the search results.\n\nPrioritize:\n- Founder\n- CEO\n- Managing Director\n- Head of Operations\n- Head of Sales\n- Head of Customer Experience\n\nDo not include the company name in the output because it already exists in the lead data.\n\nReturn ONLY valid JSON.\n\nFormat:\n\n{\n  \"decision_maker_name\": \"\",\n  \"decision_maker_role\": \"\",\n  \"confidence\": 0\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2656,
+        -48
+      ],
+      "id": "be94eaee-f41f-4bfb-9c73-0ebd08342d5f",
+      "name": "Dwadie Decision Maker Extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2704,
+        176
+      ],
+      "id": "77e95008-d662-4902-ac7a-5c6fed87a0c8",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TgCyYxg3AyI2LCgz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate personalized outreach.\n\nCompany:\n{{$json.company_name}}\n\nIndustry:\n{{$json.industry}}\n\nBuying Signal:\n{{$json.signal_type}}\n\nOpportunity:\n{{$json.opportunity}}\n\nReason:\n{{$json.reason}}\n\nReturn ONLY valid JSON:\n\n{\n  \"subject\": \"\",\n  \"email\": \"\",\n  \"linkedin_message\": \"\"\n}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an AI sales development representative.  Write concise, professional outreach emails for AI automation services.  The email should:  - Mention the company's recent business event. - Explain one relevant automation opportunity. - Avoid sounding overly salesy. - End with a simple call to action.  Return ONLY JSON.  Format:  {   \"subject\": \"\",   \"email\": \"\",   \"linkedin_message\": \"\" }"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3392,
+        -32
+      ],
+      "id": "8aab1d98-19fa-4a5f-817a-48ac279a4dc4",
+      "name": "Dwadie Outreach Generator"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        3440,
+        224
+      ],
+      "id": "1f024a9a-4a10-4634-996a-28ebabca427c",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TgCyYxg3AyI2LCgz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3200,
+        -32
+      ],
+      "id": "aefb4181-5815-42b1-a1fe-7ab120f43447",
+      "name": "Dwadie Final Lead Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const clean = $json.text\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nconst result = JSON.parse(clean);\n\nreturn [\n  {\n    json: {\n      ...$json,\n      ...result\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3712,
+        -32
+      ],
+      "id": "c196fc6d-cd80-4705-9af1-ccf306f440fb",
+      "name": "Parse Outreach Response"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this business signal:\n\nTitle:\n{{ $json.Title }}\n\nSummary:\n{{ $json.Summary }}\n\nSource:\n{{ $json.Source }}\n\nReturn JSON in this exact format:\n\n{\n  \"is_buying_signal\": true,\n  \"signal_type\": \"\",\n  \"opportunity\": \"\",\n  \"reason\": \"\",\n  \"score\": 0\n}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are Dwadie, an AI B2B sales intelligence assistant.\n\nYour task is to analyze business signals and identify potential clients for AI automation services.\n\nEvaluate signals based on:\n- Growth stage\n- Urgency of business need\n- Likelihood of purchasing technology solutions\n- Fit for AI automation services\n\nPrioritize opportunities involving:\n- Customer support automation\n- Sales automation\n- CRM automation\n- Workflow automation\n- AI agents\n- Business process automation\n\nReturn ONLY valid JSON.\n\nRules:\n- Choose only ONE best opportunity.\n- Score must be between 0 and 100.\n- Higher score means stronger sales opportunity.\n- Keep the reason concise (maximum 2 sentences).\n\nWhen choosing an opportunity, select the single most specific AI automation service that solves the company's likely problem. Avoid combining multiple services.\n\nJSON format:\n\n{\n\"is_buying_signal\": true,\n\"signal_type\": \"\",\n\"opportunity\": \"\",\n\"reason\": \"\",\n\"score\": 0\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        832,
+        0
+      ],
+      "id": "76aec4a7-7f4c-4d51-8dcf-17ea40046f65",
+      "name": "Dwadie AI Buying Signal Analyzer"
+    },
+    {
+      "parameters": {
+        "content": "SIGNAL DISCOVERY\n\nMonitors business events:\n- Funding\n- Growth\n- Hiring\n- Expansion\n- Awards",
+        "height": 224,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        816,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "605de602-295f-4486-9f7c-3b29be4e3cf7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this article:\n\nTitle:\n{{$json.title}}\n\nSummary:\n{{$json.contentSnippet}}\n\nReturn:\n\n{\n\"company_name\":\"\",\n\"industry\":\"\",\n\"country\":\"\"\n}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You extract company information from business news.  Return only JSON.  Extract: - company_name - industry - country  If company name cannot be identified, return null."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1808,
+        -48
+      ],
+      "id": "4e1f8871-2eb9-497d-8970-466e033c9c41",
+      "name": "Dwadie Company Extractor"
+    },
+    {
+      "parameters": {
+        "content": "AI ANALYSIS\n\nGemini evaluates:\n- Buying signals\n- Business opportunity\n- Lead score",
+        "height": 224,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1792,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "dcbb4c3b-e0af-47ff-970d-d8aed91a02d1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "SALES INTELLIGENCE\n\nEnriches leads with:\n- Company details\n- Decision makers\n- Personalized messaging",
+        "height": 224,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2640,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "1174372c-58b5-4da3-b4b8-7e420c1db3e2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "DELIVERY\n\nOutputs:\n- CRM record\n- Telegram notification\n- Outreach assets",
+        "height": 224,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3360,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "fdee57c9-2992-40cf-b005-1337a1e07419",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=startup+funding+OR+company+hiring+OR+business+expansion",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b027b53e-7c99-4b9b-9daf-7aaff80d0820",
+      "name": "Business Signal Monitor"
+    },
+    {
+      "parameters": {
+        "maxItems": 3,
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "974039a1-a7fe-41c2-a15b-0e3b1e4df585",
+      "name": "Signal Processing Limit"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius",
+          "mode": "list",
+          "cachedResultName": "Dwadie Signal Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.title }}",
+            "Summary": "={{ $json.contentSnippet }}",
+            "Status": "New",
+            "Date": "={{ $json.pubDate }}",
+            "Source": "={{ $json.link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Signal Score",
+              "displayName": "Signal Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "7438be82-cc3b-4d51-a62f-4db81c730713",
+      "name": "Dwadie Lead Discovery Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "O9FMujrunGe8ZroP",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3faa9de4-363c-48c9-9243-e88cfb49e12f",
+              "leftValue": "={{$json.score}}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1600,
+        -32
+      ],
+      "id": "8401be56-1c90-438e-930d-80aefb298bb9",
+      "name": "Lead Qualification Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "const clean = $json.text\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nconst result = JSON.parse(clean);\n\nreturn [\n  {\n    json: result\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "3e78d354-85ea-453f-a33f-d70cb14ae6a6",
+      "name": "Parse Signal JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const clean = $json.text\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nconst result = JSON.parse(clean);\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        -48
+      ],
+      "id": "c88ec37f-8b60-485f-a2a0-3db24713a867",
+      "name": "Parse Company JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const clean = $json.text\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nconst result = JSON.parse(clean);\n\nreturn [\n  {\n    json: result\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2960,
+        -48
+      ],
+      "id": "b0a4b459-3ee1-48da-8ff3-868c9953b359",
+      "name": "Parse Decision Maker JSON"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius",
+          "mode": "list",
+          "cachedResultName": "Dwadie Signal Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 630444162,
+          "mode": "list",
+          "cachedResultName": "Dwadie Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ig_nBCG0-wXwCsQYtG8hlL3ITLD5XAHgNBmZxJhEius/edit#gid=630444162"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $('Dwadie Final Lead Merge').item.json.company_name }}",
+            "Opportunity": "={{ $('Dwadie Final Lead Merge').item.json.opportunity }}",
+            "Score": "={{ $('Dwadie Final Lead Merge').item.json.score }}",
+            "Source": "={{ $('Dwadie Final Lead Merge').item.json.link }}",
+            "LinkedIn Message": "={{ $json.linkedin_message }}",
+            "Email": "={{ $json.email }}",
+            "Subject": "={{ $json.subject }}",
+            "Decision Maker": "={{ $('Dwadie Final Lead Merge').item.json.decision_maker_name }}",
+            "Role": "={{ $('Dwadie Final Lead Merge').item.json.decision_maker_role }}",
+            "Industry": "={{ $('Dwadie Final Lead Merge').item.json.industry }}",
+            "Reason": "={{ $('Dwadie Final Lead Merge').item.json.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Signal Type",
+              "displayName": "Signal Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Opportunity",
+              "displayName": "Opportunity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision Maker",
+              "displayName": "Decision Maker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Message",
+              "displayName": "LinkedIn Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3936,
+        -32
+      ],
+      "id": "38cd6223-9d19-4815-aaa3-09ece9b85f47",
+      "name": "Dwadie Sales Ready CRM",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "O9FMujrunGe8ZroP",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1197857853",
+        "text": "=New Dwadie Lead Found\n\nCompany:\n{{ $('Dwadie Final Lead Merge').item.json.company_name }}\n\nIndustry:\n{{ $('Dwadie Final Lead Merge').item.json.industry }}\n\nSignal Type:\n{{ $('Dwadie Final Lead Merge').item.json.signal_type }}\n\nOpportunity:\n{{ $('Dwadie Final Lead Merge').item.json.opportunity }}\n\nScore:\n{{ $('Dwadie Final Lead Merge').item.json.score }}\n\nDecision Maker:\n{{ $('Dwadie Final Lead Merge').item.json.decision_maker_name }}\n{{ $('Dwadie Final Lead Merge').item.json.decision_maker_role }}\n\nReason:\n{{ $('Dwadie Final Lead Merge').item.json.reason }}\n\nEmail Subject:\n{{$json.subject}}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3904,
+        -192
+      ],
+      "id": "455cc03d-d614-4ab4-829d-24dcff55ad26",
+      "name": "New Lead Alert",
+      "webhookId": "90c90e08-088e-48fc-8406-40f8dc3be856",
+      "credentials": {
+        "telegramApi": {
+          "id": "VKwJiKr9GyBTf2OC",
+          "name": "Dwadie"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1424,
+        -32
+      ],
+      "id": "e3256545-a3f0-410f-ace2-fe4d21955a67",
+      "name": "Signal Consolidation"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2272,
+        -32
+      ],
+      "id": "a521288f-f872-47d2-b004-607ec5a684b6",
+      "name": "Company Enrichment"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Business Signal Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Dwadie AI Buying Signal Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Dwadie Company Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Decision Maker Search": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Decision Maker Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Decision Maker Extractor": {
+      "main": [
+        [
+          {
+            "node": "Parse Decision Maker JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Dwadie Decision Maker Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Outreach Generator": {
+      "main": [
+        [
+          {
+            "node": "Parse Outreach Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Dwadie Outreach Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Final Lead Merge": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Outreach Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Outreach Response": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Sales Ready CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "New Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie AI Buying Signal Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Parse Signal JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Company Extractor": {
+      "main": [
+        [
+          {
+            "node": "Parse Company JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business Signal Monitor": {
+      "main": [
+        [
+          {
+            "node": "Signal Processing Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signal Processing Limit": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Lead Discovery Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Signal Consolidation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwadie Lead Discovery Log": {
+      "main": [
+        [
+          {
+            "node": "Dwadie AI Buying Signal Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Qualification Filter": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Company Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Signal JSON": {
+      "main": [
+        [
+          {
+            "node": "Signal Consolidation",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Company JSON": {
+      "main": [
+        [
+          {
+            "node": "Company Enrichment",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Decision Maker JSON": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Final Lead Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Signal Consolidation": {
+      "main": [
+        [
+          {
+            "node": "Company Enrichment",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Lead Qualification Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Dwadie Decision Maker Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Dwadie Final Lead Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "65763996-0c89-4bd8-8b17-8cc62451af00",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3f9896fef077982d1644a41d1f9c935b26aa7c476f46aabbfe91427e6e7fc308"
+  },
+  "nodeGroups": [],
+  "id": "je9k4hhMUu6nBDVU",
+  "tags": []
+}
