@@ -1,4 +1,4 @@
-# Dwadie — AI B2B Signal Engine 🚀
+# Dwadie — AI B2B Signal Engine
 
 ![Dwadie Architecture](screenshots/architecture.png)
 
@@ -60,7 +60,7 @@ CRM Storage + Notifications
 
 # How Dwadie Works
 
-## 1. AI Buying Signal Detection 🧠
+## 1. AI Buying Signal Detection
 
 ![Signal Analysis](screenshots/signal-analysis.png)
 
@@ -82,7 +82,7 @@ Example signals:
 
 ---
 
-## 2. Company & Decision Maker Intelligence 🎯
+## 2. Company & Decision Maker Intelligence
 
 ![Enrichment](screenshots/enrichment-outreach.png)
 
@@ -102,7 +102,7 @@ Target roles include:
 
 ---
 
-## 3. Personalized Outreach Generation ✉️
+## 3. Personalized Outreach Generation
 
 Dwadie creates outreach based on:
 
